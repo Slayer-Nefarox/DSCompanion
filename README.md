@@ -1,6 +1,13 @@
-# DualSense Companion
+# DualSense Companion 
 
 A basic companion app for DualSense and DualShock 4 controllers for Windows. It emulates an Xbox 360 controller so you can play almost all PC games with your PlayStation controller!
+
+## Patch Notes - VERSION 2.1
+
+- Redesigned the UI from a tree layout into pages.
+- Added the requested battery indicator.
+- Minimize the app to the system tray instead of the taskbar.
+- Cleaned up the repository by removing files accidentally added to the wrong directory.
 
 ## Patch Notes - VERSION 2.0
 
@@ -21,6 +28,17 @@ Proud to announce: VERSION 2.0!!!!
 
 Only button mapping and deadzones are available to XInput controllers.
 
+## Quick-start tutorial
+
+1. Connect your DualSense, DualShock 4, or supported XInput controller and launch the app.
+2. On the **Controller** page, click **Select**, refresh the list if needed, choose your controller, and click **Apply**.
+3. Turn **Controller emulation** on. The status area shows the connection state. The battery indicator displays **USB** for a wired PlayStation controller or a percentage for a Bluetooth PlayStation controller.
+4. Use **Next** and **Back** at the top to move between pages. The page number is shown at the bottom:
+   - **Joystick Deadzones** — adjust the deadzone and anti-deadzone for each stick. The lightbar color control is also on this page.
+   - **Trigger Deadzones** — adjust the deadzone and anti-deadzone for each trigger.
+   - **Button Mapping** — choose one of the four configuration slots, then assign each PlayStation button to an Xbox 360 button. Choose the empty option to disable a mapping, or **Config map** to make a button switch between slots.
+5. Settings are saved automatically. Minimize the window to send it to the system tray; use the tray icon to restore or exit the app.
+
 ## Credits to the original: https://github.com/Sar1911/DualSenseCompanion
 
 What This App Can Do:
@@ -31,7 +49,7 @@ What This App Can Do:
 5. Dependency check and install on startup.
 6. Desktop controls to enable or disable controller hiding and Xbox 360 emulation.
 7. Optional Xbox rumble mirrored as adaptive-trigger vibration on DualSense controllers.
-8. LED color control (USB only)
+8. LED color control (USB and Bluetooth)
 9. Button Remapping
 10. Joystick center deadzone configuration
 
@@ -39,13 +57,13 @@ The adaptive-trigger vibration toggle is only available when a DualSense is dete
 
 DualShock 4 controllers do not support adaptive triggers and are not sent trigger effects.
 
-The More options page includes separate radial joystick deadzone settings for the left and right sticks
-(0–50% each; 0% disables that stick's deadzone) and a lightbar color picker for DualSense and
-DualShock 4 controllers. 
+The Joystick Deadzones page includes separate deadzone and anti-deadzone settings for the left and
+right sticks (0–50% each; 0% disables that stick's deadzone) and a lightbar color picker for
+DualSense and DualShock 4 controllers.
 
-Its Button map page lets you remap each supported digital PlayStation button
-to any Xbox 360 button; 
-L2/R2 remain analog triggers. 
+The Trigger Deadzones page provides deadzone and anti-deadzone settings for both triggers. The
+Button Mapping page lets you remap each supported digital PlayStation button to any Xbox 360 button;
+L2/R2 remain analog triggers.
 
 Settings are loaded from and saved to `config.txt` beside the application, and the chosen lightbar color is applied when a supported controller connects.
 
