@@ -71,14 +71,11 @@ Crash and unexpected controller-disconnect reports are written as timestamped `.
 to the `crash` folder beside the running application. After a controller disconnects, the app
 now retries the HID connection; output reports use the length advertised by the connected device.
 
-What I'm currently working on:
+Roadmap:
 1. Option to enable automatic startup with Windows.
 
 The window uses `DualSenseCompanion\img\background.jpg` and
 `DualSenseCompanion\img\logo.jpg`; replace these files to customize its artwork.
-
-Roadmap:
-2. Headphone jack support for game audio.
 
 A huge thanks goes to:
 1. ViGEm (Virtual Gamepad Emulation Driver) – For providing the essential Xbox 360 controller emulation.
