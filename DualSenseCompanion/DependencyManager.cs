@@ -4,8 +4,10 @@ using System.ServiceProcess;
 using System.Windows.Forms;
 using Nefarius.Drivers.HidHide;
 
+// Verifica os componentes externos exigidos pelo controle virtual e pelo ocultamento HID.
 public static class DependencyManager
 {
+    // Avalia ViGEm e HidHide, instala os ausentes e solicita reinício quando necessário.
     public static void CheckAndInstallDependencies()
     {
         bool vigemInstalled = IsViGEmInstalled();
@@ -72,11 +74,12 @@ public static class DependencyManager
 
     private static bool IsViGEmInstalled()
     {
-        //ViGEmBus.sys driver file check
+        // Função auxiliar que retorna verdadeiro somente com o driver e o serviço disponíveis.
+        // Confere se o arquivo do driver ViGEmBus.sys existe no Windows.
         string driverPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "drivers", "ViGEmBus.sys");
         bool driverExists = File.Exists(driverPath);
 
-        //ViGEmBus service installed and running check
+        // Também verifica se o serviço correspondente está registrado e pode ser acessado.
         try
         {
             using (ServiceController service = new ServiceController("ViGEmBus"))
@@ -92,9 +95,12 @@ public static class DependencyManager
         }
     }
 
+    // Baixa, executa e confirma a instalação do driver ViGEm Bus.
     private static bool DownloadAndInstallViGEm()
     {
+        // URL fixa usada para baixar o instalador oficial da versão suportada.
         string url = "https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe";
+        // Caminho temporário onde o instalador será salvo antes da execução.
         string installerPath = Path.Combine(Path.GetTempPath(), "ViGEmBus_1.22.0_x64_x86_arm64.exe");
 
         try
@@ -126,14 +132,18 @@ public static class DependencyManager
         }
     }
 
+    // Instância usada para consultar o estado e controlar o serviço HidHide.
     private static HidHideControlService _hidHide = new HidHideControlService();
+    // Consulta a biblioteca HidHide para verificar se o componente está instalado.
     private static bool IsHidHideInstalled()
     {
         return _hidHide.IsInstalled;
     }
 
+    // Verifica se o serviço HidHide está ativo no Windows.
     private static bool IsHidHideServiceRunning()
     {
+        // Tenta consultar o serviço do Windows; falhas são tratadas como serviço indisponível.
         try
         {
             ServiceController service = new ServiceController("HidHide");
@@ -146,9 +156,12 @@ public static class DependencyManager
         }
     }
 
+    // Baixa, executa e confirma a instalação do HidHide.
     private static bool DownloadAndInstallHidHide()
     {
+        // URL fixa usada para obter o instalador oficial do HidHide.
         string url = "https://github.com/nefarius/HidHide/releases/download/v1.5.230.0/HidHide_1.5.230_x64.exe";
+        // Caminho temporário usado para armazenar o pacote antes da instalação.
         string installerPath = Path.Combine(Path.GetTempPath(), "HidHide_1.5.230_x64.exe");
 
         try
@@ -180,8 +193,10 @@ public static class DependencyManager
         }
     }
 
+    // Solicita ao Windows a reinicialização necessária após instalar o HidHide.
     private static void RestartSystem()
     {
+        // Agenda uma reinicialização em cinco segundos pelo comando shutdown do Windows.
         Process.Start(new ProcessStartInfo
         {
             FileName = "shutdown",

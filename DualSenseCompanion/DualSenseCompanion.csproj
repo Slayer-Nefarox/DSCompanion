@@ -9,14 +9,14 @@
     <StartupObject>Program</StartupObject>
     <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
     <ApplicationIcon>icon_6Q2_icon.ico</ApplicationIcon>
-    <PackageId>DualSenseCompanion</PackageId>
+    <PackageId>DSCompanion</PackageId>
     <Title>DualSenseCompanion</Title>
-    <Authors>Sar1911</Authors>
-    <Company>Sar1911</Company>
-    <Product>DualSenseCompanion</Product>
-    <Description>The only app you'll need for PC gaming with the PS5 controller.</Description>
-    <AssemblyName>DualSenseCompanion</AssemblyName>
-    <RootNamespace>DualSenseCompanion</RootNamespace>
+    <Authors>Gabriel Spressola Ziviani</Authors>
+    <Company>Slayer_Nefarox</Company>
+    <Product>DSCompanion</Product>
+    <Description>A Input reprogrammer for Dualsense, Dualshock 4, and Xinput.</Description>
+    <AssemblyName>DSCompanion</AssemblyName>
+    <RootNamespace>DSCompanion</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 

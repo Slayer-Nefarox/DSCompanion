@@ -2,6 +2,25 @@
 
 A basic companion app for DualSense and DualShock 4 controllers for Windows. It emulates an Xbox 360 controller so you can play almost all PC games with your PlayStation controller!
 
+## Patch Notes - VERSION 2.0
+
+Proud to announce: VERSION 2.0!!!!
+
+### New Features
+
+- 4 Configuration Profiles - Added support for four separate configuration map profiles.
+- Controller Selection - Added a controller listing for easier device selection.
+- XInput Support - Added support* for XInput-compatible controllers.
+- Bluetooth Light Control - Added the ability to control controller LED lighting over Bluetooth.
+- Joystick Anti-Deadzones - Added anti-deadzone configuration for both joysticks.
+- Trigger Deadzone Settings - Added configurable deadzones and anti-deadzones for triggers.
+- Touchpad Mapping - Added support for mapping controller touchpad inputs.
+- System Tray - Minimizing the app hides it in the system tray with restore and exit options.
+
+### Notes
+
+Only button mapping and deadzones are available to XInput controllers.
+
 ## Credits to the original: https://github.com/Sar1911/DualSenseCompanion
 
 What This App Can Do:
@@ -41,7 +60,6 @@ The window uses `DualSenseCompanion\img\background.jpg` and
 `DualSenseCompanion\img\logo.jpg`; replace these files to customize its artwork.
 
 Roadmap:
-1. Battery indicator.
 2. Headphone jack support for game audio.
 
 A huge thanks goes to:

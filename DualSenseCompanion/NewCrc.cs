@@ -2,8 +2,10 @@
 
 namespace DualSenseCompanion
 {
+    // Implementa cálculos CRC usados nos relatórios de saída Bluetooth.
     internal class NewCrc
     {
+        // Tabela pré-calculada usada para acelerar o algoritmo CRC32 padrão.
         private static readonly uint[] ChecksumTableCRC32 = new uint[256]
     {
         3523407757u, 2768625435u, 1007455905u, 1259060791u, 3580832660u, 2724731650u, 996231864u, 1281784366u, 3705235391u, 2883475241u,
@@ -34,8 +36,10 @@ namespace DualSenseCompanion
         2406151311u, 4167943193u, 1711886778u, 286155052u, 2282172566u, 4278190080u
     };
 
+        // Valor inicial reservado pelo algoritmo atualmente implementado nesta classe.
         private const uint HASH_SEED = 3940166985u;
 
+        // Calcula CRC32 com uma tabela pré-definida para pacotes USB/padrão.
         public static uint ComputeCRC32(byte[] byteData, int size)
         {
             if (size < 0)
@@ -43,17 +47,20 @@ namespace DualSenseCompanion
                 throw new ArgumentOutOfRangeException("In ComputeCRC32: the Size is negative.");
             }
 
-            uint num = 3940166985u;
+            uint num = HASH_SEED;
             for (int i = 0; i < size; i++)
             {
+                // Combina o byte atual com o estado anterior usando o índice da tabela.
                 num = ChecksumTableCRC32[(num & 0xFF) ^ byteData[i]] ^ (num >> 8);
             }
 
             return num;
         }
 
+        // Calcula o CRC32 exigido pelo relatório Bluetooth do DualShock 4/DualSense.
         public static uint ComputeDualShock4BluetoothCRC32(byte[] byteData)
         {
+            // Inicia o algoritmo CRC de Bluetooth pelo valor máximo de 32 bits.
             uint crc = uint.MaxValue;
             foreach (byte value in byteData)
             {

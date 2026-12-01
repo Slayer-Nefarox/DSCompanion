@@ -10,6 +10,7 @@
 
 namespace DSTools.Properties {
     using System;
+    // Namespace gerado pelo Visual Studio para acesso tipado aos recursos da aplicação.
     
     
     /// <summary>
@@ -23,12 +24,13 @@ namespace DSTools.Properties {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Resources {
-        
+        // Instância compartilhada que fornece acesso aos recursos carregados pelo assembly.
         private static global::System.Resources.ResourceManager resourceMan;
-        
+        // Cultura escolhida para localizar recursos específicos.
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
+        // Construtor exigido pelo gerador de recursos fortemente tipados.
         internal Resources() {
         }
         
