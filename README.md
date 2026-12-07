@@ -77,8 +77,7 @@ Crash and unexpected controller-disconnect reports are written as timestamped `.
 to the `crash` folder beside the running application. After a controller disconnects, the app
 now retries the HID connection; output reports use the length advertised by the connected device.
 
-Roadmap:
-1. Option to enable automatic startup with Windows.
+Roadmap: Concluded!
 
 The window uses `DualSenseCompanion\img\background.jpg` and
 `DualSenseCompanion\img\logo.jpg`; replace these files to customize its artwork.
