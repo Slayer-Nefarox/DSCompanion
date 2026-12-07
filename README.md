@@ -1,6 +1,12 @@
-# DualSense Companion 
+# DualSense Companion
 
 A basic companion app for DualSense and DualShock 4 controllers for Windows. It emulates an Xbox 360 controller so you can play almost all PC games with your PlayStation controller!
+
+## Patch Notes - VERSION 2.3
+
+- Added bottom navigation buttons for direct access to each page.
+- Improved window resizing to reduce flicker and stutter.
+- Added an optional **Start with Windows** toggle on the Controller page.
 
 ## Patch Notes - VERSION 2.1
 

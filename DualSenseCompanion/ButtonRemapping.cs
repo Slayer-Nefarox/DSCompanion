@@ -58,7 +58,7 @@ internal static class ButtonRemapping
         new XboxButtonOption(null, EmptyConfigName, "None (ignored)");
     // Opção especial: um clique no botão físico cicla os slots de configuração.
     public static XboxButtonOption ConfigMapOption { get; } =
-        new XboxButtonOption(null, "ConfigMap", "Config map", isConfigMap: true);
+        new XboxButtonOption(null, "ConfigMap", "Map Cycle", isConfigMap: true);
 
     // Lista somente leitura com todos os botões PlayStation que podem ser remapeados.
     public static IReadOnlyList<PlayStationButton> PlayStationButtons { get; } =

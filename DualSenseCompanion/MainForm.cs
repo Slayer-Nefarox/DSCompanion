@@ -26,11 +26,13 @@ class MainForm : Form
     private const int MainProfileRowTop = 160;
     private const int MainBatteryTop = 210;
     private const int MainLightbarTop = 250;
+    private const int MainStartupRowTop = 340;
     // Referência às configurações persistidas pelo usuário.
     private readonly AppSettings _settings;
     // Interruptores de ativação e vibração adaptativa.
     private readonly ToggleSwitch _controllerToggle;
     private readonly ToggleSwitch _triggerVibrationToggle;
+    private readonly ToggleSwitch _startupToggle;
     private readonly Button _controllerSelectionButton;
     private readonly ListBox _controllerSelectionList = new();
     private readonly Label _controllerSelectionStatus = new();
@@ -82,13 +84,14 @@ class MainForm : Form
     private bool _closing;
     private Panel? _resizableContentPanel;
     private float _contentScale = 1F;
+    private readonly System.Windows.Forms.Timer _resizeTimer = new() { Interval = 16 };
     private NotifyIcon? _trayIcon;
     private Panel? _mainPage;
     private Panel? _joystickPage;
     private Panel? _triggerPage;
     private Panel? _buttonMappingPage;
     private readonly Label _pageTitleLabel = new();
-    private readonly Label _pageNumberLabel = new();
+    private readonly List<Button> _pageNavigationButtons = new();
     private readonly Button _previousPageButton = new();
     private readonly Button _nextPageButton = new();
     private readonly Label _batteryIndicator = new();
@@ -106,6 +109,7 @@ class MainForm : Form
             Checked = _settings.ControllerEmulationEnabled
         };
         _triggerVibrationToggle = new ToggleSwitch { Enabled = false };
+        _startupToggle = new ToggleSwitch();
         ControllerManager.LeftJoystickDeadzonePercent = _settings.LeftJoystickDeadzonePercent;
         ControllerManager.RightJoystickDeadzonePercent = _settings.RightJoystickDeadzonePercent;
         ControllerManager.LeftJoystickAntiDeadzonePercent = _settings.LeftJoystickAntiDeadzonePercent;
@@ -138,6 +142,7 @@ class MainForm : Form
         }
 
         Text = "DualSense Companion";
+        DoubleBuffered = true;
         // Define o tamanho inicial e a aparência geral da janela.
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.Sizable;
@@ -244,12 +249,33 @@ class MainForm : Form
         _nextPageButton.Click += (_, _) => ShowPage(_currentPage + 1);
         Controls.Add(_nextPageButton);
 
-        _pageNumberLabel.AutoSize = false;
-        _pageNumberLabel.Bounds = new Rectangle(420, 598, 120, 24);
-        _pageNumberLabel.TextAlign = ContentAlignment.MiddleCenter;
-        _pageNumberLabel.ForeColor = Color.FromArgb(205, 215, 230);
-        _pageNumberLabel.Font = new Font("Segoe UI Semibold", 10F);
-        Controls.Add(_pageNumberLabel);
+        var pageNames = new[]
+        {
+            "Controller",
+            "Joystick Deadzones",
+            "Trigger Deadzones",
+            "Button Mapping"
+        };
+        const int pageButtonWidth = 152;
+        const int pageButtonHeight = 36;
+        const int pageButtonGap = 8;
+        var pageButtonsWidth = pageNames.Length * pageButtonWidth
+            + (pageNames.Length - 1) * pageButtonGap;
+        var firstPageButtonX = (DesignWidth - pageButtonsWidth) / 2;
+
+        for (var index = 0; index < pageNames.Length; index++)
+        {
+            var pageNumber = index + 1;
+            var pageButton = CreateNavigationButton(pageNames[index]);
+            pageButton.Bounds = new Rectangle(
+                firstPageButtonX + index * (pageButtonWidth + pageButtonGap),
+                590,
+                pageButtonWidth,
+                pageButtonHeight);
+            pageButton.Click += (_, _) => ShowPage(pageNumber);
+            _pageNavigationButtons.Add(pageButton);
+            Controls.Add(pageButton);
+        }
 
         var attributionLabel = new Label
         {
@@ -266,7 +292,7 @@ class MainForm : Form
         var versionLabel = new Label
         {
             AutoSize = false,
-            Text = "version: 2.0",
+            Text = "version: 2.3",
             ForeColor = Color.FromArgb(205, 215, 230),
             Font = new Font("Segoe UI", 8.5F),
             TextAlign = ContentAlignment.MiddleRight,
@@ -302,6 +328,11 @@ class MainForm : Form
             "Controller emulation",
             MainEmulationRowTop,
             _controllerToggle);
+        AddSettingRow(
+            card,
+            "Start with Windows",
+            MainStartupRowTop,
+            _startupToggle);
 
         var controllerSelectionLabel = new Label
         {
@@ -825,6 +856,8 @@ class MainForm : Form
         };
         optionsPage.Controls.Add(_lightbarColorValue);
 
+        LoadStartupSetting();
+        _startupToggle.CheckedChanged += StartupToggle_CheckedChanged;
         _controllerToggle.CheckedChanged += ControllerToggle_CheckedChanged;
         _triggerVibrationToggle.CheckedChanged += (_, _) =>
         {
@@ -1053,13 +1086,23 @@ class MainForm : Form
         };
 
         _pageTitleLabel.Text = titles[pageNumber - 1];
-        _pageNumberLabel.Text = $"{pageNumber} / 4";
+        for (var index = 0; index < _pageNavigationButtons.Count; index++)
+        {
+            var pageButton = _pageNavigationButtons[index];
+            var isCurrentPage = index + 1 == pageNumber;
+            pageButton.BackColor = isCurrentPage
+                ? Color.FromArgb(22, 38, 62)
+                : Color.FromArgb(37, 99, 174);
+            pageButton.FlatAppearance.BorderColor = Color.FromArgb(100, 160, 230);
+            pageButton.FlatAppearance.BorderSize = isCurrentPage ? 1 : 0;
+        }
+
         _previousPageButton.Enabled = pageNumber > 1;
         _nextPageButton.Enabled = pageNumber < 4;
 
         if (pageNumber == 4)
         {
-            _nextPageButton.Text = "Finish";
+            _nextPageButton.Text = "End";
         }
         else
         {
@@ -1089,7 +1132,7 @@ class MainForm : Form
     // Agrupa os controles em um painel-base para que a janela escale sem distorcer o layout.
     private void InitializeResizableLayout()
     {
-        var contentPanel = new Panel
+        var contentPanel = new BufferedPanel
         {
             BackColor = Color.Transparent,
             Bounds = new Rectangle(0, 0, DesignWidth, DesignHeight),
@@ -1103,8 +1146,21 @@ class MainForm : Form
 
         Controls.Add(contentPanel);
         _resizableContentPanel = contentPanel;
-        Resize += ResizeContent;
+        _resizeTimer.Tick += (_, _) =>
+        {
+            _resizeTimer.Stop();
+            ResizeContent(this, EventArgs.Empty);
+        };
+        Resize += QueueResizeContent;
         ResizeContent(this, EventArgs.Empty);
+    }
+
+    private void QueueResizeContent(object? sender, EventArgs e)
+    {
+        if (WindowState != FormWindowState.Minimized && !_resizeTimer.Enabled)
+        {
+            _resizeTimer.Start();
+        }
     }
 
     // Mantém a proporção do desenho e centraliza o conteúdo no espaço disponível.
@@ -1119,19 +1175,27 @@ class MainForm : Form
             (float)ClientSize.Width / DesignWidth,
             (float)ClientSize.Height / DesignHeight);
         var scaleChange = scale / _contentScale;
-        if (Math.Abs(scaleChange - 1F) > 0.001F)
+        _resizableContentPanel.SuspendLayout();
+        try
         {
-            _resizableContentPanel.Scale(new SizeF(scaleChange, scaleChange));
-            _contentScale = scale;
-        }
+            if (Math.Abs(scaleChange - 1F) > 0.001F)
+            {
+                _resizableContentPanel.Scale(new SizeF(scaleChange, scaleChange));
+                _contentScale = scale;
+            }
 
-        var contentWidth = (int)Math.Round(DesignWidth * scale);
-        var contentHeight = (int)Math.Round(DesignHeight * scale);
-        _resizableContentPanel.Bounds = new Rectangle(
-            (ClientSize.Width - contentWidth) / 2,
-            (ClientSize.Height - contentHeight) / 2,
-            contentWidth,
-            contentHeight);
+            var contentWidth = (int)Math.Round(DesignWidth * scale);
+            var contentHeight = (int)Math.Round(DesignHeight * scale);
+            _resizableContentPanel.Bounds = new Rectangle(
+                (ClientSize.Width - contentWidth) / 2,
+                (ClientSize.Height - contentHeight) / 2,
+                contentWidth,
+                contentHeight);
+        }
+        finally
+        {
+            _resizableContentPanel.ResumeLayout(true);
+        }
     }
 
     private static Button CreateNavigationButton(string text)
@@ -1372,6 +1436,59 @@ class MainForm : Form
         else
         {
             _ = StopControllerAsync();
+        }
+    }
+
+    private void LoadStartupSetting()
+    {
+        try
+        {
+            _startupToggle.Checked = WindowsStartupManager.IsEnabled();
+        }
+        catch (Exception ex) when (ex is IOException
+            or UnauthorizedAccessException
+            or System.Security.SecurityException
+            or InvalidOperationException)
+        {
+            CrashReporter.Report("Failed to read Windows startup setting", ex);
+            MessageBox.Show(
+                this,
+                $"The Windows startup setting could not be read: {ex.Message}",
+                "DualSense Companion startup",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+        }
+    }
+
+    private void StartupToggle_CheckedChanged(object? sender, EventArgs e)
+    {
+        var requestedState = _startupToggle.Checked;
+        try
+        {
+            WindowsStartupManager.SetEnabled(requestedState);
+        }
+        catch (Exception ex) when (ex is IOException
+            or UnauthorizedAccessException
+            or System.Security.SecurityException
+            or InvalidOperationException)
+        {
+            CrashReporter.Report("Failed to update Windows startup setting", ex);
+            _updatingSettings = true;
+            try
+            {
+                _startupToggle.Checked = !requestedState;
+            }
+            finally
+            {
+                _updatingSettings = false;
+            }
+
+            MessageBox.Show(
+                this,
+                $"The Windows startup setting could not be updated: {ex.Message}",
+                "DualSense Companion startup",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
         }
     }
 
@@ -1818,6 +1935,20 @@ class MainForm : Form
         }
 
         base.OnFormClosing(e);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        _resizeTimer.Dispose();
+        base.OnFormClosed(e);
+    }
+}
+
+class BufferedPanel : Panel
+{
+    public BufferedPanel()
+    {
+        DoubleBuffered = true;
     }
 }
 

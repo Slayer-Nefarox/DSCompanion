@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\gabri\\Downloads\\DualSenseCompanion-master\\DualSenseCompanion\\DualSenseCompanion.csproj": {}
+    "C:\\Users\\gabri\\Downloads\\DSCompanion-master\\DualSenseCompanion\\DualSenseCompanion.csproj": {}
   },
   "projects": {
-    "C:\\Users\\gabri\\Downloads\\DualSenseCompanion-master\\DualSenseCompanion\\DualSenseCompanion.csproj": {
-      "version": "1.0.0",
+    "C:\\Users\\gabri\\Downloads\\DSCompanion-master\\DualSenseCompanion\\DualSenseCompanion.csproj": {
+      "version": "2.3.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\gabri\\Downloads\\DualSenseCompanion-master\\DualSenseCompanion\\DualSenseCompanion.csproj",
-        "projectName": "DualSenseCompanion",
-        "projectPath": "C:\\Users\\gabri\\Downloads\\DualSenseCompanion-master\\DualSenseCompanion\\DualSenseCompanion.csproj",
+        "projectUniqueName": "C:\\Users\\gabri\\Downloads\\DSCompanion-master\\DualSenseCompanion\\DualSenseCompanion.csproj",
+        "projectName": "DSCompanion",
+        "projectPath": "C:\\Users\\gabri\\Downloads\\DSCompanion-master\\DualSenseCompanion\\DualSenseCompanion.csproj",
         "packagesPath": "C:\\Users\\gabri\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\gabri\\Downloads\\DualSenseCompanion-master\\DualSenseCompanion\\obj\\",
+        "outputPath": "C:\\Users\\gabri\\Downloads\\DSCompanion-master\\DualSenseCompanion\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\gabri\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -96,7 +96,7 @@
               "privateAssets": "none"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.427/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.428/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
