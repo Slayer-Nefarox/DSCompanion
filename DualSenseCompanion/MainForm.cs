@@ -17,8 +17,6 @@ class MainForm : Form
     private const int PageHeight = 420;
     private const int HeaderTop = 105;
     private const int PageContentInset = 34;
-    private const int NavigationButtonWidth = 108;
-    private const int NavigationButtonHeight = 40;
     private const int ToggleSwitchWidth = 48;
     // Page 1 row positions; adjust these to reposition its controls as a group.
     private const int MainEmulationRowTop = 55;
@@ -69,7 +67,6 @@ class MainForm : Form
     private Panel? _lightbarColorPreview;
     private Label? _lightbarColorValue;
     private Label? _lightbarColorHeading;
-    private Button? _adaptiveTriggerSettingsButton;
     private Button? _lightbarColorButton;
     private readonly Dictionary<PlayStationButton, ComboBox> _buttonMappingComboBoxes = new();
     // Origem usada para cancelar a tarefa assíncrona de ativação.
@@ -87,13 +84,12 @@ class MainForm : Form
     private readonly System.Windows.Forms.Timer _resizeTimer = new() { Interval = 16 };
     private NotifyIcon? _trayIcon;
     private Panel? _mainPage;
+    private Panel? _adaptiveTriggerPage;
     private Panel? _joystickPage;
     private Panel? _triggerPage;
     private Panel? _buttonMappingPage;
     private readonly Label _pageTitleLabel = new();
     private readonly List<Button> _pageNavigationButtons = new();
-    private readonly Button _previousPageButton = new();
-    private readonly Button _nextPageButton = new();
     private readonly Label _batteryIndicator = new();
     private Label? _configurationSlotLabel;
     private int _currentPage = 1;
@@ -161,12 +157,12 @@ class MainForm : Form
             BackColor = Color.Transparent,
             Image = Image.FromFile(Path.Combine(AppContext.BaseDirectory, "img", "logo.jpg")),
             SizeMode = PictureBoxSizeMode.Zoom,
-            Bounds = new Rectangle(260, 28, 440, 130)
+            Bounds = new Rectangle(300, 10, 360, 90)
         };
         Controls.Add(logo);
 
         // ===== Adjustable page cards =====
-        // PageTop/PageHeight control the shared top gap and height for all four pages.
+        // PageTop/PageHeight control the shared top gap and height for all five pages.
         var card = new Panel
         {
             BackColor = Color.FromArgb(238, 15, 23, 40),
@@ -215,6 +211,7 @@ class MainForm : Form
         Controls.Add(controllerSelectionPage);
 
         _mainPage = card;
+        _adaptiveTriggerPage = adaptiveTriggerPage;
         _joystickPage = optionsPage;
         _triggerPage = triggerDeadzonePage;
         _buttonMappingPage = buttonMappingPage;
@@ -227,31 +224,10 @@ class MainForm : Form
         _pageTitleLabel.Location = new Point(PageContentInset, 16);
         _pageTitleLabel.TextAlign = ContentAlignment.MiddleLeft;
 
-        _previousPageButton.Text = "Back";
-        _previousPageButton.Bounds = new Rectangle(PageLeft, HeaderTop, NavigationButtonWidth, NavigationButtonHeight);
-        _previousPageButton.BackColor = Color.FromArgb(37, 99, 174);
-        _previousPageButton.ForeColor = Color.White;
-        _previousPageButton.FlatStyle = FlatStyle.Flat;
-        _previousPageButton.Font = new Font("Segoe UI Semibold", 9F);
-        _previousPageButton.Cursor = Cursors.Hand;
-        _previousPageButton.UseVisualStyleBackColor = false;
-        _previousPageButton.Click += (_, _) => ShowPage(_currentPage - 1);
-        Controls.Add(_previousPageButton);
-
-        _nextPageButton.Text = "Next";
-        _nextPageButton.Bounds = new Rectangle(PageLeft + PageWidth - NavigationButtonWidth, HeaderTop, NavigationButtonWidth, NavigationButtonHeight);
-        _nextPageButton.BackColor = Color.FromArgb(37, 99, 174);
-        _nextPageButton.ForeColor = Color.White;
-        _nextPageButton.FlatStyle = FlatStyle.Flat;
-        _nextPageButton.Font = new Font("Segoe UI Semibold", 9F);
-        _nextPageButton.Cursor = Cursors.Hand;
-        _nextPageButton.UseVisualStyleBackColor = false;
-        _nextPageButton.Click += (_, _) => ShowPage(_currentPage + 1);
-        Controls.Add(_nextPageButton);
-
         var pageNames = new[]
         {
             "Controller",
+            "Adaptive Triggers",
             "Joystick Deadzones",
             "Trigger Deadzones",
             "Button Mapping"
@@ -269,7 +245,7 @@ class MainForm : Form
             var pageButton = CreateNavigationButton(pageNames[index]);
             pageButton.Bounds = new Rectangle(
                 firstPageButtonX + index * (pageButtonWidth + pageButtonGap),
-                590,
+                HeaderTop,
                 pageButtonWidth,
                 pageButtonHeight);
             pageButton.Click += (_, _) => ShowPage(pageNumber);
@@ -428,28 +404,6 @@ class MainForm : Form
             card.Visible = true;
         };
         controllerSelectionPage.Controls.Add(_controllerSelectionApplyButton);
-
-        // As páginas avançadas separam controles principais, deadzones e remapeamento.
-        var triggerSettingsTitle = new Label
-        {
-            AutoSize = true,
-            Text = "Adaptive-trigger settings",
-            ForeColor = Color.White,
-            Font = new Font("Segoe UI Semibold", 11F),
-            Location = new Point(34, 250),
-            Visible = false
-        };
-        card.Controls.Add(triggerSettingsTitle);
-
-        _adaptiveTriggerSettingsButton = CreateNavigationButton("Open");
-        _adaptiveTriggerSettingsButton.Location = new Point(560, 255);
-        _adaptiveTriggerSettingsButton.Visible = false;
-        _adaptiveTriggerSettingsButton.Click += (_, _) =>
-        {
-            card.Visible = false;
-            adaptiveTriggerPage.Visible = true;
-        };
-        card.Controls.Add(_adaptiveTriggerSettingsButton);
 
         var divider = new Panel
         {
@@ -677,24 +631,14 @@ class MainForm : Form
         };
         buttonMappingPage.Controls.Add(_configurationSlotComboBox);
 
-        var adaptiveTriggerHeading = new Label
+        var adaptiveTriggerDescription = new Label
         {
             AutoSize = true,
-            Text = "Adaptive triggers",
-            ForeColor = Color.White,
-            Font = new Font("Segoe UI Semibold", 18F),
-            Location = new Point(32, 24)
+            Text = "Mirrors controller rumble to both trigger pistons.",
+            ForeColor = Color.FromArgb(205, 215, 230),
+            Location = new Point(PageContentInset, 68)
         };
-        adaptiveTriggerPage.Controls.Add(adaptiveTriggerHeading);
-
-        var adaptiveTriggerBackButton = CreateNavigationButton("Back");
-        adaptiveTriggerBackButton.Location = new Point(560, 24);
-        adaptiveTriggerBackButton.Click += (_, _) =>
-        {
-            adaptiveTriggerPage.Visible = false;
-            card.Visible = true;
-        };
-        adaptiveTriggerPage.Controls.Add(adaptiveTriggerBackButton);
+        adaptiveTriggerPage.Controls.Add(adaptiveTriggerDescription);
 
         AddSettingRow(
             adaptiveTriggerPage,
@@ -712,6 +656,15 @@ class MainForm : Form
         };
         adaptiveTriggerPage.Controls.Add(triggerIntensityHeading);
 
+        var triggerIntensityDescription = new Label
+        {
+            AutoSize = true,
+            Text = "0 = Dynamic (matches rumble); 1-100% = fixed intensity while rumbling.",
+            ForeColor = Color.FromArgb(205, 215, 230),
+            Location = new Point(PageContentInset, 238)
+        };
+        adaptiveTriggerPage.Controls.Add(triggerIntensityDescription);
+
         AddDeadzoneSlider(
             adaptiveTriggerPage,
             _triggerIntensitySlider,
@@ -722,6 +675,8 @@ class MainForm : Form
             34,
             560,
             100);
+        _triggerIntensityValue.Text = FormatAdaptiveTriggerIntensity(
+            _settings.AdaptiveTriggerIntensityPercent);
 
         for (var index = 0; index < ButtonRemapping.PlayStationButtons.Count; index++)
         {
@@ -872,7 +827,7 @@ class MainForm : Form
         _triggerIntensitySlider.ValueChanged += (_, _) =>
         {
             _settings.AdaptiveTriggerIntensityPercent = _triggerIntensitySlider.Value;
-            _triggerIntensityValue.Text = $"{_triggerIntensitySlider.Value}%";
+            _triggerIntensityValue.Text = FormatAdaptiveTriggerIntensity(_triggerIntensitySlider.Value);
             ControllerManager.SetAdaptiveTriggerIntensityPercent(_triggerIntensitySlider.Value);
             SaveSettings();
         };
@@ -1057,19 +1012,21 @@ class MainForm : Form
 
     private void ShowPage(int pageNumber)
     {
-        pageNumber = Math.Clamp(pageNumber, 1, 4);
+        pageNumber = Math.Clamp(pageNumber, 1, 5);
         _currentPage = pageNumber;
 
         if (_mainPage != null) _mainPage.Visible = pageNumber == 1;
-        if (_joystickPage != null) _joystickPage.Visible = pageNumber == 2;
-        if (_triggerPage != null) _triggerPage.Visible = pageNumber == 3;
-        if (_buttonMappingPage != null) _buttonMappingPage.Visible = pageNumber == 4;
+        if (_adaptiveTriggerPage != null) _adaptiveTriggerPage.Visible = pageNumber == 2;
+        if (_joystickPage != null) _joystickPage.Visible = pageNumber == 3;
+        if (_triggerPage != null) _triggerPage.Visible = pageNumber == 4;
+        if (_buttonMappingPage != null) _buttonMappingPage.Visible = pageNumber == 5;
 
         var activePage = pageNumber switch
         {
             1 => _mainPage,
-            2 => _joystickPage,
-            3 => _triggerPage,
+            2 => _adaptiveTriggerPage,
+            3 => _joystickPage,
+            4 => _triggerPage,
             _ => _buttonMappingPage
         };
         if (activePage != null)
@@ -1080,6 +1037,7 @@ class MainForm : Form
         var titles = new[]
         {
             "Controller",
+            "Adaptive Triggers",
             "Joystick Deadzones",
             "Trigger Deadzones",
             "Button Mapping"
@@ -1097,17 +1055,6 @@ class MainForm : Form
             pageButton.FlatAppearance.BorderSize = isCurrentPage ? 1 : 0;
         }
 
-        _previousPageButton.Enabled = pageNumber > 1;
-        _nextPageButton.Enabled = pageNumber < 4;
-
-        if (pageNumber == 4)
-        {
-            _nextPageButton.Text = "End";
-        }
-        else
-        {
-            _nextPageButton.Text = "Next";
-        }
     }
 
     protected override void OnResize(EventArgs e)
@@ -1250,6 +1197,9 @@ class MainForm : Form
             top + 12);
         parent.Controls.Add(valueLabel);
     }
+
+    private static string FormatAdaptiveTriggerIntensity(int value) =>
+        value == 0 ? "Dynamic" : $"{value}%";
 
     // Cria os controles de origem e destino e persiste alterações no remapeamento.
     private void AddButtonMappingRow(
@@ -1761,11 +1711,6 @@ class MainForm : Form
     private void UpdateInputSourceAvailability(bool isXInput)
     {
         _batteryIndicator.Visible = !isXInput;
-
-        if (_adaptiveTriggerSettingsButton != null)
-        {
-            _adaptiveTriggerSettingsButton.Enabled = !isXInput;
-        }
 
         if (_lightbarColorHeading != null)
         {
